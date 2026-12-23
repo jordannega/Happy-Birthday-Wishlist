@@ -1,0 +1,291 @@
+{
+  "entities": {
+    "Birthday": {
+      "title": "Birthday",
+      "description": "A person's birthday entry with personal notes, accent theme, and alarm schedule settings.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Person's display name (1-80 chars)."
+        },
+        "relationship": {
+          "type": "string",
+          "enum": ["FRIEND", "FAMILY", "PARTNER", "COLLEAGUE", "OTHER"],
+          "description": "Relationship category."
+        },
+        "month": {
+          "type": "integer",
+          "description": "Birth month (1-12)."
+        },
+        "day": {
+          "type": "integer",
+          "description": "Birth day (1-31)."
+        },
+        "birthYear": {
+          "type": "integer",
+          "description": "Optional birth year (1900-2100)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Personal likes, favorite cake, sizes, allergies, hangout spots (0-2000 chars)."
+        },
+        "accentTheme": {
+          "type": "string",
+          "enum": ["CORAL", "GOLD", "SAGE", "LAVENDER", "SKY", "ROSE"],
+          "description": "Stationery color theme for this person."
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Pinned favorite flag."
+        },
+        "alarmEnabled": {
+          "type": "boolean",
+          "description": "Whether birthday alarms and notifications are enabled."
+        },
+        "alarmDaysBefore": {
+          "type": "array",
+          "description": "List of day offsets before birthday (max 6 entries, values 0-30)."
+        },
+        "alarmHour": {
+          "type": "integer",
+          "description": "Alarm hour in 24-hour format (0-23)."
+        },
+        "alarmMinute": {
+          "type": "integer",
+          "description": "Alarm minute (0-59)."
+        },
+        "alarmSoundEnabled": {
+          "type": "boolean",
+          "description": "Whether alarm sound plays for this birthday."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "relationship",
+        "month",
+        "day",
+        "notes",
+        "accentTheme",
+        "favorite",
+        "alarmEnabled",
+        "alarmDaysBefore",
+        "alarmHour",
+        "alarmMinute",
+        "alarmSoundEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GiftItem": {
+      "title": "GiftItem",
+      "description": "A gift idea or planned purchase linked to a birthday.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "birthdayId": {
+          "type": "string",
+          "description": "Document ID of the associated Birthday."
+        },
+        "personName": {
+          "type": "string",
+          "description": "Denormalized person name for fast cross-birthday browsing."
+        },
+        "title": {
+          "type": "string",
+          "description": "Gift name (1-120 chars)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["GIFT", "EXPERIENCE", "CAKE_FLOWERS", "CARD", "OTHER"],
+          "description": "Gift type."
+        },
+        "price": {
+          "type": "number",
+          "description": "Estimated or actual price (0-100000)."
+        },
+        "storeOrLink": {
+          "type": "string",
+          "description": "Store name or URL (0-300 chars)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["IDEA", "BOUGHT", "WRAPPED", "GIFTED"],
+          "description": "Fulfillment progress status."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Size, color, wrapping notes (0-600 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "birthdayId",
+        "personName",
+        "title",
+        "category",
+        "price",
+        "storeOrLink",
+        "status",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChecklistItem": {
+      "title": "ChecklistItem",
+      "description": "A to-buy or party prep checklist item linked to a birthday.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "birthdayId": {
+          "type": "string",
+          "description": "Document ID of the associated Birthday."
+        },
+        "personName": {
+          "type": "string",
+          "description": "Denormalized person name."
+        },
+        "title": {
+          "type": "string",
+          "description": "Checklist task description (1-160 chars)."
+        },
+        "group": {
+          "type": "string",
+          "enum": ["SHOPPING", "PARTY_PREP", "ERRANDS"],
+          "description": "Checklist group."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Completion flag."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "birthdayId",
+        "personName",
+        "title",
+        "group",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MessageDraft": {
+      "title": "MessageDraft",
+      "description": "A drafted birthday message or card note for a person.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "birthdayId": {
+          "type": "string",
+          "description": "Document ID of the associated Birthday."
+        },
+        "personName": {
+          "type": "string",
+          "description": "Denormalized person name."
+        },
+        "title": {
+          "type": "string",
+          "description": "Draft label (1-100 chars)."
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["HEARTFELT", "FUNNY", "SHORT", "POETIC", "WARM"],
+          "description": "Writing tone category."
+        },
+        "body": {
+          "type": "string",
+          "description": "Message text (1-3000 chars)."
+        },
+        "sent": {
+          "type": "boolean",
+          "description": "Whether the message has been sent."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "birthdayId",
+        "personName",
+        "title",
+        "tone",
+        "body",
+        "sent",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/birthdays/{birthdayId}": {
+      "schema": { "$ref": "#/entities/Birthday" },
+      "description": "User's private birthday list entries and alarm preferences."
+    },
+    "/users/{userId}/gifts/{giftId}": {
+      "schema": { "$ref": "#/entities/GiftItem" },
+      "description": "User's private gift ideas and status tracker."
+    },
+    "/users/{userId}/checklists/{itemId}": {
+      "schema": { "$ref": "#/entities/ChecklistItem" },
+      "description": "User's private shopping and party prep checklists."
+    },
+    "/users/{userId}/drafts/{draftId}": {
+      "schema": { "$ref": "#/entities/MessageDraft" },
+      "description": "User's private drafted birthday messages."
+    }
+  }
+}

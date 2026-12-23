@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Wishbook</string>
+    <string name="tagline">Every birthday, gift &amp; heartfelt wish</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="nav_birthdays">Birthdays</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_prep">Gifts &amp; List</string>
+    <string name="nav_messages">Wishes</string>
+    <string name="action_add_birthday">Add Birthday</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_share">Share</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="action_test_alarm">Send Test Alarm</string>
+    <string name="notification_channel_alarms_name">Birthday Alarms</string>
+    <string name="notification_channel_alarms_desc">High-priority birthday alarms with sound and vibration</string>
+    <string name="notification_channel_reminders_name">Birthday Reminders</string>
+    <string name="notification_channel_reminders_desc">Gentle countdown reminders before upcoming birthdays</string>
+    <string name="notification_action_snooze">Snooze 1h</string>
+    <string name="notification_action_open">Open Wishbook</string>
+</resources>

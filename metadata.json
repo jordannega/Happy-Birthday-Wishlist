@@ -1,0 +1,6 @@
+{
+  "name": "Wishbook",
+  "description": "A creative birthday notebook with countdown alarms, notifications, gift checklists, and drafted birthday messages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

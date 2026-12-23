@@ -1,0 +1,249 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidRelationship(value) {
+      return value in ['FRIEND', 'FAMILY', 'PARTNER', 'COLLEAGUE', 'OTHER'];
+    }
+
+    function isValidAccentTheme(value) {
+      return value in ['CORAL', 'GOLD', 'SAGE', 'LAVENDER', 'SKY', 'ROSE'];
+    }
+
+    function isValidGiftCategory(value) {
+      return value in ['GIFT', 'EXPERIENCE', 'CAKE_FLOWERS', 'CARD', 'OTHER'];
+    }
+
+    function isValidGiftStatus(value) {
+      return value in ['IDEA', 'BOUGHT', 'WRAPPED', 'GIFTED'];
+    }
+
+    function isValidChecklistGroup(value) {
+      return value in ['SHOPPING', 'PARTY_PREP', 'ERRANDS'];
+    }
+
+    function isValidDraftTone(value) {
+      return value in ['HEARTFELT', 'FUNNY', 'SHORT', 'POETIC', 'WARM'];
+    }
+
+    function isValidAlarmOffsets(offsets) {
+      return offsets is list &&
+             offsets.size() <= 6 &&
+             offsets.hasOnly([0, 1, 3, 7, 14, 30]);
+    }
+
+    function isValidBirthday(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             isValidRelationship(data.relationship) &&
+             data.month is int && data.month >= 1 && data.month <= 12 &&
+             data.day is int && data.day >= 1 && data.day <= 31 &&
+             (!('birthYear' in data) || (data.birthYear is int && data.birthYear >= 1900 && data.birthYear <= 2100)) &&
+             data.notes is string && data.notes.size() <= 2000 &&
+             isValidAccentTheme(data.accentTheme) &&
+             data.favorite is bool &&
+             data.alarmEnabled is bool &&
+             isValidAlarmOffsets(data.alarmDaysBefore) &&
+             data.alarmHour is int && data.alarmHour >= 0 && data.alarmHour <= 23 &&
+             data.alarmMinute is int && data.alarmMinute >= 0 && data.alarmMinute <= 59 &&
+             data.alarmSoundEnabled is bool &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGiftItem(data, userId) {
+      return data.userId == userId &&
+             isValidId(data.birthdayId) &&
+             data.personName is string && data.personName.size() >= 1 && data.personName.size() <= 80 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             isValidGiftCategory(data.category) &&
+             (data.price is int || data.price is float) && data.price >= 0 && data.price <= 100000 &&
+             data.storeOrLink is string && data.storeOrLink.size() <= 300 &&
+             isValidGiftStatus(data.status) &&
+             data.notes is string && data.notes.size() <= 600 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidChecklistItem(data, userId) {
+      return data.userId == userId &&
+             isValidId(data.birthdayId) &&
+             data.personName is string && data.personName.size() >= 1 && data.personName.size() <= 80 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             isValidChecklistGroup(data.group) &&
+             data.completed is bool &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMessageDraft(data, userId) {
+      return data.userId == userId &&
+             isValidId(data.birthdayId) &&
+             data.personName is string && data.personName.size() >= 1 && data.personName.size() <= 80 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             isValidDraftTone(data.tone) &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 3000 &&
+             data.sent is bool &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/birthdays/{birthdayId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(birthdayId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(birthdayId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'relationship', 'month', 'day', 'notes',
+                         'accentTheme', 'favorite', 'alarmEnabled', 'alarmDaysBefore',
+                         'alarmHour', 'alarmMinute', 'alarmSoundEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'relationship', 'month', 'day', 'birthYear', 'notes',
+                         'accentTheme', 'favorite', 'alarmEnabled', 'alarmDaysBefore',
+                         'alarmHour', 'alarmMinute', 'alarmSoundEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       isValidBirthday(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(birthdayId) &&
+                       isValidBirthday(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'relationship', 'month', 'day', 'birthYear', 'notes',
+                         'accentTheme', 'favorite', 'alarmEnabled', 'alarmDaysBefore',
+                         'alarmHour', 'alarmMinute', 'alarmSoundEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'relationship', 'month', 'day', 'birthYear', 'notes',
+                           'accentTheme', 'favorite', 'alarmEnabled', 'alarmDaysBefore',
+                           'alarmHour', 'alarmMinute', 'alarmSoundEnabled', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(birthdayId);
+    }
+
+    match /users/{userId}/gifts/{giftId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(giftId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(giftId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'birthdayId', 'personName', 'title', 'category',
+                         'price', 'storeOrLink', 'status', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'birthdayId', 'personName', 'title', 'category',
+                         'price', 'storeOrLink', 'status', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       isValidGiftItem(incoming(), userId) &&
+                       exists(/databases/$(database)/documents/users/$(userId)/birthdays/$(incoming().birthdayId));
+
+      allow update: if isOwner(userId) &&
+                       isValidId(giftId) &&
+                       isValidGiftItem(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().birthdayId == existing().birthdayId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'personName', 'title', 'category', 'price', 'storeOrLink',
+                         'status', 'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(giftId);
+    }
+
+    match /users/{userId}/checklists/{itemId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(itemId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'birthdayId', 'personName', 'title',
+                         'group', 'completed', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'birthdayId', 'personName', 'title',
+                         'group', 'completed', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       isValidChecklistItem(incoming(), userId) &&
+                       exists(/databases/$(database)/documents/users/$(userId)/birthdays/$(incoming().birthdayId));
+
+      allow update: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       isValidChecklistItem(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().birthdayId == existing().birthdayId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'personName', 'title', 'group', 'completed', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(itemId);
+    }
+
+    match /users/{userId}/drafts/{draftId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(draftId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(draftId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'birthdayId', 'personName', 'title',
+                         'tone', 'body', 'sent', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'birthdayId', 'personName', 'title',
+                         'tone', 'body', 'sent', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       isValidMessageDraft(incoming(), userId) &&
+                       exists(/databases/$(database)/documents/users/$(userId)/birthdays/$(incoming().birthdayId));
+
+      allow update: if isOwner(userId) &&
+                       isValidId(draftId) &&
+                       isValidMessageDraft(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().birthdayId == existing().birthdayId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'personName', 'title', 'tone', 'body', 'sent', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(draftId);
+    }
+  }
+}
